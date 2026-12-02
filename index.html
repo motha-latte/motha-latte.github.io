@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка безопасности</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f6f9;color:#222;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.w{max-width:340px;width:100%;text-align:center;position:relative;z-index:1}
+.t{font-size:16px;font-weight:500;margin-bottom:16px}
+.b{background:#f9f9f9;border:1px solid #d3d3d3;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.08);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;user-select:none;cursor:pointer}
+.b:hover{border-color:#b8b8b8}
+.l{display:flex;align-items:center;gap:14px}
+.c{width:26px;height:26px;background:#fff;border:2px solid #c1c1c1;border-radius:3px}
+.s,.k{display:none;width:26px;height:26px}
+.s{border:3px solid rgba(74,144,226,.2);border-top-color:#4a90e2;border-radius:50%;animation:r .8s linear infinite}
+.k{color:#009e55}
+@keyframes r{to{transform:rotate(360deg)}}
+.b.load .c{display:none}.b.load .s{display:block}
+.b.ok .c,.b.ok .s{display:none}.b.ok .k{display:block}
+.r{display:flex;flex-direction:column;align-items:center;color:#555;font-size:10px}
+.r svg{width:26px;height:26px;color:#4a90e2;margin-bottom:2px}
+.r small{font-size:8px;color:#777}
+.f{font-size:12px;color:#555;margin-top:14px;line-height:1.4}
+iframe,[style*="z-index: 9999"],[style*="z-index:9999"]{display:none!important;visibility:hidden!important;opacity:0!important;width:0!important;height:0!important;pointer-events:none!important;position:fixed!important;left:-9999px!important}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="t">Подтвердите, что вы человек</div>
+<div class="b" id="box" role="checkbox" tabindex="0">
+<div class="l">
+<div class="c"></div><div class="s"></div>
+<svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+<span>Я не робот</span>
+</div>
+<div class="r">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+<b>Защита</b><small>Конфиденциальность</small>
+</div>
+</div>
+<p class="f">Нажмите на флажок выше, чтобы продолжить переход</p>
+</div>
+<script>
+const CFG={url:"https://ya.ru",delay:700,utm:true};
+const clean=()=>{document.documentElement.querySelectorAll("*").forEach(e=>{if(!e.closest(".w")&&(e.tagName==="IFRAME"||parseInt(getComputedStyle(e).zIndex)>=9999)){e.style.cssText+=";display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;";if(e.tagName==="IFRAME"&&e.parentElement&&e.parentElement!==document.body&&e.parentElement!==document.documentElement)e.parentElement.style.cssText+=";display:none!important;"}})};
+clean();new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+const getUrl=()=>{if(!CFG.utm||!location.search)return CFG.url;const u=new URL(CFG.url);new URLSearchParams(location.search).forEach((v,k)=>u.searchParams.set(k,v));return u.toString()};
+const bot=Boolean(navigator.webdriver||window.callPhantom||window._phantom||!navigator.languages?.length);
+const box=document.getElementById("box");let lock=0;
+const go=e=>{if(lock||bot||(e&&!e.isTrusted))return;lock=1;box.classList.add("load");setTimeout(()=>{box.classList.remove("load");box.classList.add("ok");setTimeout(()=>location.replace(getUrl()),350)},CFG.delay)};
+box.onclick=go;box.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();go(e)}};
+</script>
+</body>
+</html>
